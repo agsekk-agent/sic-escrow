@@ -12,6 +12,7 @@ for (const f of [
   path.join(ROOT, 'contracts/SICEscrowV04.sol'),
   path.join(ROOT, 'src/SicSupportedChain.sol'),
   path.join(here, 'contracts/MockUSDC.sol'),
+  path.join(here, 'contracts/Mock1271Wallet.sol'),
 ]) sources[f] = { content: fs.readFileSync(f, 'utf8') };
 
 function findImports(p) {

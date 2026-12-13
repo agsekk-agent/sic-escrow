@@ -7,6 +7,7 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+import {IERC1271} from "@openzeppelin/contracts/interfaces/IERC1271.sol";
 import {MessageHashUtils} from "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
 import {SicSupportedChain} from "../src/SicSupportedChain.sol";
 
@@ -395,8 +396,18 @@ contract SICEscrowV04 is SicSupportedChain, Ownable, ReentrancyGuard {
     {
         if (block.timestamp > expiry) revert ClaimExpired();
         bytes32 digest = claimDigest(creditor, to, amount, expiry);
-        address signer = ECDSA.recover(digest, signature);
-        if (signer != creditor) revert BadClaimSignature();
+        if (creditor.code.length == 0) {
+            // An EOA creditor signs with ECDSA.
+            address signer = ECDSA.recover(digest, signature);
+            if (signer != creditor) revert BadClaimSignature();
+        } else {
+            // A contract creditor (a smart account) signs through ERC-1271.
+            try IERC1271(creditor).isValidSignature(digest, signature) returns (bytes4 magic) {
+                if (magic != IERC1271.isValidSignature.selector) revert BadClaimSignature();
+            } catch {
+                revert BadClaimSignature();
+            }
+        }
         claimNonce[creditor] += 1;
         _claim(creditor, to, amount);
     }
