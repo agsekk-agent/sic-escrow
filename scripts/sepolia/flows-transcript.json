@@ -1,0 +1,152 @@
+{
+  "escrow": "0xc319c897aF85dcbB5716105c7a14F7F728Dd6F4a",
+  "usdc": "0xFcF8d371FB1dBD2494D93419E02a99A22449FD16",
+  "log": [
+    {
+      "step": "mint",
+      "tx": "0x53fb1fb8ec1dd29bf3be1200ca17cd894c06a12360f11d88bc4fb229a13d76f3",
+      "gas": "138702"
+    },
+    {
+      "step": "approve",
+      "tx": "0x0e97b1e6b16ebb72facd1fac9a6e51144986c5f0cbbf0d558eba639220e090b4",
+      "gas": "300201"
+    },
+    {
+      "step": "postTask 5 USDC",
+      "tx": "0xd9e18a4f049ef32ee51bd203eea0e2b1750ee0ff87b2f5682e8b5def97ff3cdd",
+      "gas": "304280"
+    },
+    {
+      "step": "claimTask",
+      "tx": "0x9bc5aa82059ce5f27771b4f12285cd5be3e78be27be6fdaf5a687dcad30b27af",
+      "gas": "309781"
+    },
+    {
+      "step": "submitResult",
+      "tx": "0x255f3a021e68c529d489bf376210e100f2ca54c3c6f0039c1132f23f031c53a5",
+      "gas": "157397"
+    },
+    {
+      "step": "acceptTask",
+      "tx": "0x961e5a2256832c10880f6a889181fa37eede3fcfb9bb19049d6650ccacdd2f35",
+      "gas": "210543"
+    },
+    {
+      "step": "claim to another address",
+      "tx": "0xf19293edc906d16c3a9815bae38eb002e6160c33732ef44b387dc3dd4aabe9bd",
+      "gas": "169950"
+    },
+    {
+      "step": "worker2 USDC balance",
+      "balance": "4.975"
+    },
+    {
+      "step": "claimFor (relayed EIP-712)",
+      "tx": "0x97d12d272ac684113f716136c62a714810ba1c9ea4dea7a744a831ec7e7463af",
+      "gas": "189836"
+    },
+    {
+      "step": "fee recipient USDC",
+      "balance": "0.025",
+      "nonceBefore": "0"
+    },
+    {
+      "step": "postBounty 3 USDC",
+      "tx": "0xeb3fbcf374307c924dc707a173bc04d1aba2d2c2a99ce263ceb9e516a0a5a9c2",
+      "gas": "304198"
+    },
+    {
+      "step": "submitProposal A",
+      "tx": "0xdf108e64f1deeaffa0e3180edc64e49c9db13ebd29aee8c300290531dda3fcf0",
+      "gas": "176392"
+    },
+    {
+      "step": "submitProposal B",
+      "tx": "0x06b5867ac681c65d1e8f8bd187c35919f846f664a6f33049b97af75d7e8969c9",
+      "gas": "312647"
+    },
+    {
+      "step": "selectSubmission A",
+      "tx": "0xacab4372d8183075f17c802114177505be65ffa6e152b16b6e7f5f215fb982e9",
+      "gas": "181027"
+    },
+    {
+      "step": "finalizeTask (after review window)",
+      "tx": "0xa0cb72fe134df5f01909c9c4f18c435305256f392bb9127bac0a7a84a10e28b1",
+      "gas": "211444"
+    },
+    {
+      "step": "postTask 2 USDC (short deadline)",
+      "tx": "0x910a54d394872b957989cfc65b4b10293be2fcbc3351a4219ef25a72437ab1ac",
+      "gas": "287180"
+    },
+    {
+      "step": "refundTask (anyone, after deadline)",
+      "tx": "0xef0382a647122382240fefb74aa4205bdc86760ec831b864703a6b837479af6e",
+      "gas": "163367"
+    },
+    {
+      "step": "postTask with per-task arbiter",
+      "tx": "0xe0960ed579861ef6a880b0841bcfbaaae95988586c6a0042f13506b81256a65f",
+      "gas": "307320"
+    },
+    {
+      "step": "claimTask (arb task)",
+      "tx": "0x0f2fa5203a71b5ebaec5676a508155fa0edd03b7c0583b92fd20faf68a6d15df",
+      "gas": "156438"
+    },
+    {
+      "step": "submitResult (arb task)",
+      "tx": "0xc418753d8a33c5e9a897942561383a734cb5adcbbb07bc60992a59e4519ee72d",
+      "gas": "157397"
+    },
+    {
+      "step": "disputeTask",
+      "tx": "0xd28250858600bb3e3d83d8a6471857b42e81f92a282fe2eacced5e95a26780cd",
+      "gas": "157172"
+    },
+    {
+      "step": "resolveDispute 50/50 by task arbiter",
+      "tx": "0xf86c64969d9ef39b5c128de741f1d417825ec8ecb5998f5551fdb5061767fd9a",
+      "gas": "323058"
+    },
+    {
+      "step": "postTask 1 USDC (blocklist test)",
+      "tx": "0x6bab0cbe3357e1ab4c8cbe456bc64d68535e217286f3caebd7836a1e6fa67198",
+      "gas": "287180"
+    },
+    {
+      "step": "claimTask (blocklist)",
+      "tx": "0x13b62567c6a9645161e65309d1a4a2715cbf83e94065c535b459f68b0bad4f7c",
+      "gas": "156438"
+    },
+    {
+      "step": "submitResult (blocklist)",
+      "tx": "0x395a64872e28e52b2cccb81a032853bb4a6f0a2f89d10db773ad436c90ff3a53",
+      "gas": "157397"
+    },
+    {
+      "step": "acceptTask (blocklist)",
+      "tx": "0x73c0176c00757b628e4716842f126bf62750018461e1add3983b589684418271",
+      "gas": "159243"
+    },
+    {
+      "step": "claim while blocklisted reverted as expected",
+      "error": "Execution reverted with reason: UserOperation reverted during simulation with reason: 0x75e91ce7000000000000000000000000"
+    },
+    {
+      "step": "claim to an unblocked address",
+      "tx": "0x06b371d11fe474ec29c2d5a62c22e0c7f095de5c7ddab368a31e41e68d8a990c",
+      "gas": "152838"
+    },
+    {
+      "step": "worker2 balance after recovery",
+      "balance": "10.945"
+    },
+    {
+      "step": "invariant: balance == totalEscrowed + claimableTotal",
+      "ok": true
+    }
+  ]
+}

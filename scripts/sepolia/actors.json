@@ -1,0 +1,22 @@
+{
+  "poster": {
+    "pk": "0xf16d2e7b412aca7073f6fb7e45da54e101d14e5a5f8d6260db786d5391aca65d",
+    "address": "0xF4f06eb5f2B5dB37863e85b0e74eB9BB24286973"
+  },
+  "worker": {
+    "pk": "0x313549f4dbed9a1bf99e4fea95d123056fbf5e6960cc0df4adb1cc564bc5d168",
+    "address": "0x142767ecb1B4A6487e507aEc5Dd88d19d0CefA69"
+  },
+  "arbiter": {
+    "pk": "0x729a0ae80aece3a77d3431abaac13fc34545ad8654767144d9fe896690f07509",
+    "address": "0xaABa9B8b3ACC7319c77b668Df194C50d75B15f78"
+  },
+  "feeRecipient": {
+    "pk": "0x6c285b6a8d4bb16ddbc051f2b831023fa93fd179355dbb742e846904a5bcbdbd",
+    "address": "0x2362535b9ab18e35581a2C2F9C1b7f1911944974"
+  },
+  "worker2": {
+    "pk": "0xb34679ce2353f935ceddaf32dba38e8cd1d1b38093189e0be2e13e54526cc7fc",
+    "address": "0x2B9EAA362f5D243EBE0Fb80Dc0f1Ee5e08B6AB99"
+  }
+}

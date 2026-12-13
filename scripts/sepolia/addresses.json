@@ -1,0 +1,23 @@
+{
+  "chain": "base-sepolia",
+  "chainId": 84532,
+  "deployed_at_utc": "2026-12-13",
+  "usdc": "0xFcF8d371FB1dBD2494D93419E02a99A22449FD16",
+  "escrow": "0xc319c897aF85dcbB5716105c7a14F7F728Dd6F4a",
+  "deploy_tx": "0x7aa2b0ca8c92e7bec9a48ea8bf464520fdb795a3567db546adea54cdf140a4f1",
+  "deploy_gas": "2973421",
+  "arbiter": "0xe567Ee8A09a218c4796bE6C2C7A9aCC38249251f",
+  "fee_recipient": "0x2362535b9ab18e35581a2C2F9C1b7f1911944974",
+  "admin_smart_account": "0x58199bC9040c2B21eBcDB96fb001f2534ba38A07",
+  "admin_owner_eoa": "0xF7B56B1526813D42431B2B255349ce83Ef7e4F21",
+  "mock_usdc": "MockUSDC with a blocklist, constructor args: name 'Test USD Coin', symbol 'USDC', 6 decimals",
+  "escrow_constructor": [
+    "usdc",
+    "feeRecipient",
+    "arbiter",
+    "feeBps=50",
+    "reviewWindow=60",
+    "mainnetEnabled=false"
+  ],
+  "explorer": "https://sepolia.basescan.org/address/0xc319c897aF85dcbB5716105c7a14F7F728Dd6F4a"
+}

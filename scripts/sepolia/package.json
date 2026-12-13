@@ -1,0 +1,17 @@
+{
+  "name": "sic-sepolia-check",
+  "private": true,
+  "type": "module",
+  "description": "Deploy SICEscrowV04 to Base Sepolia and exercise every flow in docs/design/v0.4.md, gaslessly (ERC-4337 + Pimlico paymaster).",
+  "scripts": {
+    "deploy": "node deploy.mjs",
+    "flows": "node flows.mjs",
+    "lock-demo": "node lock-demo.mjs",
+    "compile": "node compile.mjs"
+  },
+  "dependencies": {
+    "permissionless": "^0.5.2",
+    "viem": "^2.58.13",
+    "solc": "0.8.26"
+  }
+}
