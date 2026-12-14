@@ -6,7 +6,7 @@
 // is only reached when posting amounts are requested.
 
 export const TASK_POSTED_TOPIC =
-  "0xdb3231780f2fb6d447d7ded38753a2e21493ce8931dbd28857c27591d6436696";
+  "0x07de8ee6900cae3cc430b65d983b76e725019e9352ace666ad09cfbafe5c0c96";
 
 // Block the contract was deployed in (verified by binary search on eth_getCode:
 // 65,900,533 has no code, 65,900,534 does). Only used to start the log scan.

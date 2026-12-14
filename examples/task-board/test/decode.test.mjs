@@ -146,7 +146,7 @@ test("TaskPosted logs decode the original amount", () => {
   const topic = (v) => "0x" + pad(v);
   const log = {
     topics: [
-      "0xdb3231780f2fb6d447d7ded38753a2e21493ce8931dbd28857c27591d6436696",
+      "0x07de8ee6900cae3cc430b65d983b76e725019e9352ace666ad09cfbafe5c0c96",
       topic(3),
       "0x000000000000000000000000bfca846b085c94c490488d036735ce903da2faaa",
     ],
