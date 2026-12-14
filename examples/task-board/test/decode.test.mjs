@@ -9,6 +9,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { decodeTaskPosted } from "../src/logs.js";
+
 import {
   STATUS_NAMES,
   DecodeError,
@@ -137,6 +139,32 @@ test("deadlines render as UTC and as a relative hint", () => {
   assert.equal(relativeTime(1796374112, now), "in 11 months");
   assert.equal(relativeTime(Date.UTC(2026, 0, 1, 11, 0, 0) / 1000, now), "1 hour ago");
   assert.equal(relativeTime(0, now), "56 years ago");
+});
+
+test("TaskPosted logs decode the original amount", () => {
+  const pad = (v) => BigInt(v).toString(16).padStart(64, "0");
+  const topic = (v) => "0x" + pad(v);
+  const log = {
+    topics: [
+      "0xdb3231780f2fb6d447d7ded38753a2e21493ce8931dbd28857c27591d6436696",
+      topic(3),
+      "0x000000000000000000000000bfca846b085c94c490488d036735ce903da2faaa",
+    ],
+    data:
+      "0x" +
+      pad(5_000_000) +
+      pad(1_797_694_408) +
+      "ab".repeat(32) +
+      pad(50),
+    blockNumber: "0x3ed9000",
+    transactionHash: "0x" + "11".repeat(32),
+  };
+  const ev = decodeTaskPosted(log);
+  assert.equal(ev.taskId, 3);
+  assert.equal(ev.amount, 5_000_000n);
+  assert.equal(ev.deadline, 1_797_694_408);
+  assert.equal(ev.poster, "0xbfca846b085c94c490488d036735ce903da2faaa");
+  assert.equal(ev.blockNumber, 0x3ed9000);
 });
 
 test("zero addresses are shown as empty, not as 0x000…000", () => {

@@ -16,11 +16,26 @@ For every task id from `1` to `nextTaskId() - 1`:
 | ---------- | ------------------------------------- |
 | Task       | `getTask(id)` — id links to BaseScan |
 | Status     | `task.status` enum name               |
-| Amount     | `task.amount`, USDC (6 decimals)      |
+| Amount     | posted amount from `TaskPosted`, escrow from `task.amount` |
 | Deadline   | `task.deadline` as UTC + relative     |
 | Poster     | `task.poster`                         |
 | Worker     | `task.worker` (or `—` when unset)     |
 | specHash   | `task.specHash` (shortened, full text on hover) |
+
+### Posted amount vs escrow amount
+
+`getTask(id).amount` is **the amount still in escrow**, not what the poster put up: once a
+task is accepted, refunded or resolved, the field drops to `0` (or to the part still held).
+Rendering it alone shows `0 USDC` next to tasks that actually paid out, which is the mistake
+this board deliberately avoids.
+
+So the board also scans `TaskPosted` logs for the original amount and shows both:
+`5 USDC` with `escrow 0` underneath, and the full values in the tooltip. The scan is a
+progressive enhancement: rows render first, then amounts fill in. It uses a 50,000-block
+window (the largest range public Base RPCs accept), four `eth_getLogs` calls per HTTP
+request, ~140 ms between requests, and it halves the window if an endpoint rejects the range.
+`?logs=0` turns it off entirely; `?fromBlock=<n>` overrides the start block (default
+65,900,534, the contract's deployment block, found by binary search on `eth_getCode`).
 
 Open tasks get a green edge and a solid badge, so they stand out from claimed and
 finished work. The toolbar filters by group (all / open / in progress / closed) or by a
@@ -45,6 +60,8 @@ Both knobs live in the URL — nothing to rebuild, nothing to edit:
 
 - `?rpc=https://your-rpc.example,https://backup.example` — comma-separated endpoints.
   The default is `https://mainnet.base.org`, with `https://base.llamarpc.com` as fallback.
+- `?logs=0` — skip the optional `TaskPosted` log scan (escrow amounts only);
+  `?fromBlock=<block>` — start the scan later/earlier than the default deployment block.
 - `?contract=0x…` — point the board at another deployment (e.g. a future v0.4 address).
   The default is the live v0.3 contract above.
 
@@ -64,6 +81,10 @@ Example: `http://localhost:8080/?rpc=https://base.llamarpc.com`.
 - Both Task layouts are understood: the 11-word 0.3.x tuple (`poster, worker, amount,
   deadline, postedAt, submittedAt, feeBpsSnapshot, status, specHash, resultHash,
   disputeReasonHash`) and the 13-word 0.4.x tuple (adds `taskArbiter` and `bounty`).
+- `TaskPosted` log recovery for original amounts runs after the rows render, against
+  `https://base-rpc.publicnode.com` first (it allows 50k-block windows), with the same
+  batching/backoff helper, and stops after 400 windows at worst so it can never run away.
+  If every endpoint refuses, the board keeps the escrow numbers and says so in the footer.
 - Auto-refresh is off by default; tick the box for a 60 s poll.
 
 Nothing is persisted and nothing is sent anywhere except the configured RPC (plus
@@ -90,7 +111,9 @@ node scripts/verify-live.mjs https://base.llamarpc.com
 ```
 
 It performs the same raw `eth_call`s as the page and prints one line per task, then exits
-non-zero on any RPC error, undecodable tuple or count mismatch, so it works in CI.
+non-zero on any RPC error, undecodable tuple or count mismatch, so it works in CI. Posted
+amounts are not part of this check (that needs the log scan); the offline suite covers the
+`TaskPosted` decoder instead.
 
 ### Manual check against the live contract
 

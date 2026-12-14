@@ -236,6 +236,7 @@ tbody tr.is-open:hover { background: linear-gradient(90deg, rgba(71, 215, 161, 0
 .task-id a { font-weight: 600; }
 .amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .amount .unit { color: var(--dim); font-size: 11.5px; }
+.amount { white-space: nowrap; }
 .hash span { color: var(--muted); }
 .addr { font-family: var(--mono); font-size: 12.5px; }
 .empty { color: var(--dim); }

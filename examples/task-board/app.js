@@ -12,10 +12,13 @@ import {
   utcStamp,
 } from "./src/decode.js";
 import { BASE_CHAIN_ID, DEFAULT_RPCS, RpcClient, SELECTORS } from "./src/rpc.js";
+import { DEFAULT_DEPLOY_BLOCK, fetchPostedAmounts } from "./src/logs.js";
 
 const DEFAULT_CONTRACT = "0x6a156bb17046cb941b79ac7691b242163f98a472";
 const BASESCAN = "https://basescan.org";
 const AUTO_REFRESH_MS = 60_000;
+// Endpoint used only for the optional eth_getLogs scan (50k-block windows).
+const LOG_RPCS = ["https://base-rpc.publicnode.com"];
 
 const params = new URLSearchParams(location.search);
 const CONTRACT = (params.get("contract") || DEFAULT_CONTRACT).trim();
@@ -33,8 +36,11 @@ const state = {
   endpoint: null,
   meta: { version: null, feeBps: null, nextTaskId: null },
   lastUpdated: null,
+  deployBlock: Number(params.get("fromBlock") || DEFAULT_DEPLOY_BLOCK),
   autoRefresh: false,
   progress: null,
+  posted: new Map(),
+  logs: { state: "idle", scanned: 0, total: 0, error: null, endpoint: null },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -114,6 +120,8 @@ async function load() {
     state.loading = false;
     state.progress = null;
     render();
+    if (params.get("logs") !== "0") loadPostedAmounts();
+    else state.logs.state = "off";
   } catch (err) {
     if (err?.name === "AbortError") return;
     state.loading = false;
@@ -121,6 +129,45 @@ async function load() {
     state.error = describeError(err);
     render();
   }
+}
+
+async function loadPostedAmounts() {
+  if (state.logs.state === "loading") return;
+  state.logs = { state: "loading", scanned: 0, total: 0, error: null, endpoint: null };
+  render();
+  const logClient = new RpcClient([...LOG_RPCS, ...(ENDPOINTS.length ? ENDPOINTS : DEFAULT_RPCS)]);
+  try {
+    const posted = await fetchPostedAmounts(logClient, {
+      contract: CONTRACT,
+      fromBlock: state.deployBlock,
+      onProgress(p) {
+        state.logs.scanned = p.scanned;
+        state.logs.total = Math.max(p.to - p.from, 1);
+        renderAmountsOnly();
+        renderStats();
+      },
+    });
+    state.posted = posted;
+    state.logs.state = "done";
+    state.logs.error = null;
+    state.logs.endpoint = logClient.endpoint();
+  } catch (err) {
+    state.logs.state = "error";
+    state.logs.error = err?.message || String(err);
+    console.warn("posting-amount scan failed:", err);
+  }
+  render();
+}
+
+/** Cheap refresh used while the log scan streams in. */
+function renderAmountsOnly() {
+  const tbody = $("rows");
+  for (const tr of tbody.querySelectorAll("tr[data-status]")) {
+    const id = Number(tr.querySelector(".task-id a")?.textContent?.replace("#", ""));
+    const task = state.tasks.find((t) => t.id === id);
+    if (task) tr.children[2].innerHTML = amountCell(task);
+  }
+  renderFooter();
 }
 
 function describeError(err) {
@@ -181,6 +228,17 @@ function deadlineCell(t) {
     <span class="rel">${esc(relativeTime(t.deadline))}${overdue ? " · overdue" : ""}</span>`;
 }
 
+function amountCell(t) {
+  const posted = state.posted.get(t.id);
+  if (posted) {
+    return `<span class="mono amount">${esc(formatUsdc(posted.amount))} <span class="unit">USDC</span></span>
+      <span class="rel">escrow ${esc(formatUsdc(t.amount))}</span>`;
+  }
+  const note = state.logs.state === "loading" ? "posting amount…" : state.logs.state === "error" ? "escrow only" : "escrow";
+  return `<span class="mono amount">${esc(formatUsdc(t.amount))} <span class="unit">USDC</span></span>
+    <span class="rel">${esc(note)}</span>`;
+}
+
 function row(t) {
   const openClass = t.status === OPEN_STATUS ? "is-open" : "";
   return `<tr class="${openClass}" data-status="${esc(t.statusName)}">
@@ -189,7 +247,7 @@ function row(t) {
          title="Open the contract on BaseScan to read getTask(${t.id})">#${t.id}</a>
     </td>
     <td data-label="Status">${statusBadge(t)}</td>
-    <td data-label="Amount" class="mono amount">${esc(formatUsdc(t.amount))} <span class="unit">USDC</span></td>
+    <td data-label="Amount">${amountCell(t)}</td>
     <td data-label="Deadline">${deadlineCell(t)}</td>
     <td data-label="Poster">${addrCell(t.poster, "poster")}</td>
     <td data-label="Worker">${addrCell(t.worker, "worker")}</td>
@@ -206,11 +264,13 @@ function renderStats() {
   const escrowed = state.tasks
     .filter((t) => ACTIVE_STATUSES.has(t.status))
     .reduce((sum, t) => sum + t.amount, 0n);
+  const postedTotal = [...state.posted.values()].reduce((sum, p) => sum + p.amount, 0n);
   const cards = [
     ["Tasks", total],
     ["Open", open],
     ["In progress", active],
     ["USDC in escrow", formatUsdc(escrowed)],
+    ["USDC posted", state.logs.state === "done" ? formatUsdc(postedTotal) : "—"],
   ];
   $("stats").innerHTML = cards
     .map(
@@ -304,8 +364,17 @@ function renderProgress() {
 }
 
 function renderFooter() {
+  const logsLabel =
+    state.logs.state === "loading"
+      ? `posting amounts ${Math.round((state.logs.scanned / (state.logs.total || 1)) * 100)}%`
+      : state.logs.state === "done"
+        ? `posting amounts from logs (${state.posted.size})`
+        : state.logs.state === "error"
+          ? "posting amounts unavailable"
+          : "";
   const parts = [
     `endpoint <code>${esc(state.endpoint || "—")}</code>`,
+    ...(logsLabel ? [esc(logsLabel)] : []),
     state.lastUpdated
       ? `updated ${esc(state.lastUpdated.toISOString().slice(11, 19))} UTC`
       : "not loaded yet",

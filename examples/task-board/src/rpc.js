@@ -97,8 +97,8 @@ export class RpcClient {
     const payload = calls.map((c, i) => ({
       jsonrpc: "2.0",
       id: i + 1,
-      method: "eth_call",
-      params: [{ to: c.to, data: c.data }, c.block ?? "latest"],
+      method: c.method ?? "eth_call",
+      params: c.params ?? [{ to: c.to, data: c.data }, c.block ?? "latest"],
     }));
     const body = await this.#post(url, payload, signal);
     const items = Array.isArray(body) ? body : [body];
@@ -125,13 +125,19 @@ export class RpcClient {
           retryable,
         });
       }
-      if (typeof item.result !== "string") {
+      if (item.result == null) {
         throw new RpcError("missing result", { endpoint: url, retryable: true });
       }
       out.push(item.result);
     }
     this.stats.calls += calls.length;
     return out;
+  }
+
+  /** One raw JSON-RPC call (used for eth_blockNumber and similar). */
+  async raw(method, params = [], { signal } = {}) {
+    const [result] = await this.batch([{ method, params }], { signal });
+    return result;
   }
 
   /** Batch with endpoint fallback + exponential backoff. */
