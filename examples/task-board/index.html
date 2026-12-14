@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SIC task board · Base</title>
+    <meta name="description" content="Read-only view of SIC escrow tasks on Base mainnet. No wallet, no backend." />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1117'/%3E%3Cpath d='M9 22V10h4l6 8v-8h4v12h-4l-6-8v8z' fill='%2347d7a1'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="glyph" aria-hidden="true"></span>
+        <span>SIC task board</span>
+      </div>
+      <span class="chain-pill"><span class="dot" aria-hidden="true"></span>Base mainnet · 8453</span>
+    </header>
+
+    <main>
+      <section class="intro">
+        <h1>Escrow tasks, read straight from Base</h1>
+        <p class="lede">
+          Every task in the SICEscrow contract, decoded from <code>nextTaskId()</code> and
+          <code>getTask(id)</code>. Static page, public RPC, no wallet, no keys, no backend.
+        </p>
+        <dl class="meta">
+          <div>
+            <dt>Contract</dt>
+            <dd>
+              <a id="contractLink" href="https://basescan.org/address/0x6a156bb17046cb941b79ac7691b242163f98a472"
+                target="_blank" rel="noopener noreferrer">0x6a156bb1…8a472</a>
+              <button type="button" id="copy" class="ghost" title="Copy the full contract address">copy</button>
+            </dd>
+          </div>
+          <div>
+            <dt>Version</dt>
+            <dd><code id="contractVersion">loading…</code></dd>
+          </div>
+          <div>
+            <dt>Protocol fee</dt>
+            <dd><code id="fee">—</code></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="toolbar" aria-label="Controls">
+        <label class="field">
+          <span>Status</span>
+          <select id="filter">
+            <option value="all">All tasks</option>
+          </select>
+        </label>
+        <label class="field grow">
+          <span>Find</span>
+          <input id="search" type="search" placeholder="task id, address, specHash" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="check">
+          <input id="auto" type="checkbox" />
+          <span>Auto-refresh 60s</span>
+        </label>
+        <button type="button" id="refresh" class="primary">Refresh</button>
+      </section>
+
+      <div id="banner" class="banner info" hidden></div>
+
+      <section id="stats" class="stats" aria-label="Summary"></section>
+
+      <section class="table-wrap">
+        <div class="table-head">
+          <h2>Tasks</h2>
+          <span id="count" class="count"></span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Task</th>
+              <th scope="col">Status</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Deadline</th>
+              <th scope="col">Poster</th>
+              <th scope="col">Worker</th>
+              <th scope="col">specHash</th>
+            </tr>
+          </thead>
+          <tbody id="rows">
+            <tr class="empty-row"><td colspan="7">Loading tasks…</td></tr>
+          </tbody>
+        </table>
+        <p id="legend" class="legend">
+          Each task id links to BaseScan. Open tasks are highlighted with a green edge.
+          Times are UTC; the relative hint uses your clock.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <span>MIT licensed · no trackers · no third-party scripts</span>
+      <span id="footer-meta"></span>
+      <span>© <span id="year"></span> SIC</span>
+    </footer>
+
+    <noscript>
+      <p class="noscript">This board needs JavaScript to decode contract calls. No scripts are loaded from third parties.</p>
+    </noscript>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
