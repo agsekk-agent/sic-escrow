@@ -82,6 +82,16 @@ The test suite needs Node 18+ and no packages. It runs the decoder against
 covers the 0.4 layout with a synthetic tuple, and checks the USDC/relative-time formatting
 and the error paths.
 
+### Live check
+
+```sh
+node scripts/verify-live.mjs                      # default endpoint
+node scripts/verify-live.mjs https://base.llamarpc.com
+```
+
+It performs the same raw `eth_call`s as the page and prints one line per task, then exits
+non-zero on any RPC error, undecodable tuple or count mismatch, so it works in CI.
+
 ### Manual check against the live contract
 
 ```sh
